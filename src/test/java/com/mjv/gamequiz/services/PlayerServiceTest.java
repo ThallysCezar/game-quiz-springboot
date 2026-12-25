@@ -105,12 +105,12 @@ public class PlayerServiceTest {
     @DisplayName("Deve lançar PlayerException quando houver erro ao procurar por usuario por id")
     void deveLancarPlayerExceptionErroAoProcurarPlayerPorId() {
         final Long id = 9999L;
-        Mockito.when(repository.existsById(id)).thenReturn(false);
+        Mockito.when(repository.findById(id)).thenReturn(Optional.empty());
 
         final var excecao = Assertions.assertThrows(PlayerNotFoundException.class, () ->
                 sut.findById(id));
 
-        Mockito.verify(repository, Mockito.times(1)).existsById(id);
+        Mockito.verify(repository, Mockito.times(1)).findById(id);
         Assertions.assertNotNull(excecao);
     }
 
@@ -199,10 +199,10 @@ public class PlayerServiceTest {
     }
 
     @Test
-    @DisplayName("Deve lançar PlayerException quando houver erro ao tentar salvar deletar")
+    @DisplayName("Deve lançar IllegalArgumentException ao tentar deletar player com id nulo")
     void testDeletePlayerWithNullId() {
         final Long id = null;
-        Mockito.when(repository.findById(null)).thenThrow(new IllegalArgumentException("O ID não pode ser nulo, tente novamente."));
+        Mockito.when(repository.existsById(null)).thenThrow(new IllegalArgumentException("O ID não pode ser nulo, tente novamente."));
 
         final var excecao = Assertions.assertThrows(IllegalArgumentException.class, () ->
                 sut.deletePlayer(id));
@@ -211,15 +211,16 @@ public class PlayerServiceTest {
     }
 
     @Test
-    @DisplayName("Deve lançar PlayerException quando houver erro ao tentar salvar player que não existe")
+    @DisplayName("Deve lançar PlayerNotFoundException ao tentar deletar player que não existe")
     void testDeletePlayerWithNonExistingId() {
         final Long id = 9999L;
         Mockito.when(repository.existsById(id)).thenReturn(false);
 
         final var excecao = Assertions.assertThrows(PlayerNotFoundException.class, () ->
-                sut.findById(id));
+                sut.deletePlayer(id));
 
         Mockito.verify(repository, Mockito.times(1)).existsById(id);
+        Mockito.verify(repository, Mockito.never()).deleteById(id);
         Assertions.assertNotNull(excecao);
     }
 

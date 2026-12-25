@@ -74,7 +74,7 @@ Bem-vindo ao GameQuiz! Este é um projeto de quiz de perguntas e respostas desen
 | :---------- | :--------- | :---------------------------------- |
 | `id` | `Long` | **Obrigatório**. O id da sua pergunta  |
 
-### Recupera uma questão baseada no seu tema.
+### Recupera uma questão baseada no seu tema. Apenas ADMIN, pois a resposta traz o gabarito.
 
 ```http
   GET /questions/theme/{themeName}
@@ -348,6 +348,14 @@ OBS: Os usuários têm duas roles: ADMIN e USER. Apenas o usuário com o email '
 - E acessar e modificar todos os outros endpoints que não sejam esses.
 
 Divirta-se explorando a API!
+
+## Testes
+
+Os testes unitários rodam sem banco de dados:
+
+```bash
+  mvn test
+```
 
 ## Como o jogo funciona
 Para começar a jogar, siga os passos abaixo:

@@ -51,6 +51,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.GET, "/player").permitAll()
                         .requestMatchers(HttpMethod.POST, "/question").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/question/{id}").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/question/theme/{themeName}").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/users").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/question-choices").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/question-choices/{id}").hasRole("ADMIN")

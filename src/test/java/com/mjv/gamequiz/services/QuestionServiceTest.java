@@ -61,13 +61,13 @@ public class QuestionServiceTest {
 
 
     @Test
-    @DisplayName("Deve lançar QuestionException quando houver erro ao procurar todas as questões por paginas")
+    @DisplayName("Deve lançar QuestionNotFoundException quando não houver questões na página")
     void deveLancarQuestionExceptionErroAoTodosComPaginas() {
         final var pageable = Pageable.unpaged();
         Page<Question> questionList = new PageImpl<>(Collections.emptyList());
         Mockito.when(repository.findAll(pageable)).thenReturn(questionList);
 
-        final var excecao = Assertions.assertThrows(QuestionException.class, () ->
+        final var excecao = Assertions.assertThrows(QuestionNotFoundException.class, () ->
                 sut.findAll(pageable));
 
         Mockito.verify(repository, Mockito.times(1)).findAll(pageable);
@@ -90,13 +90,13 @@ public class QuestionServiceTest {
         Page<Question> questionList = new PageImpl<>(questions);
 
         Mockito.when(repository.findAll(pageable)).thenReturn(questionList);
-        Mockito.when(mapper.toListDTO(questions)).thenReturn(Arrays.asList(new QuestionDTO()));
+        Mockito.when(mapper.toPageDTO(questionList)).thenReturn(new PageImpl<>(List.of(new QuestionDTO())));
 
         final var retorno = sut.findAll(pageable);
 
         Assertions.assertEquals(questions.size(), retorno.getTotalElements());
-        Mockito.verify(repository, Mockito.times(1)).findAllQuestionsWithAlternatives();
-        Mockito.verify(mapper, Mockito.times(1)).toListDTO(questions);
+        Mockito.verify(repository, Mockito.times(1)).findAll(pageable);
+        Mockito.verify(mapper, Mockito.times(1)).toPageDTO(questionList);
     }
 
 
@@ -154,12 +154,12 @@ public class QuestionServiceTest {
     @DisplayName("Deve lançar QuestionException quando houver erro ao procurar por usuario por id")
     void deveLancarQuestionExceptionErroAoProcurarUsuarioPorId() {
         final Long id = 9999L;
-        Mockito.when(repository.existsById(id)).thenReturn(false);
+        Mockito.when(repository.findById(id)).thenReturn(Optional.empty());
 
         final var excecao = Assertions.assertThrows(QuestionNotFoundException.class, () ->
                 sut.findById(id));
 
-        Mockito.verify(repository, Mockito.times(1)).existsById(id);
+        Mockito.verify(repository, Mockito.times(1)).findById(id);
         Assertions.assertNotNull(excecao);
     }
 
@@ -219,32 +219,32 @@ public class QuestionServiceTest {
     @DisplayName("Deve retornar uma questão randomica por tema")
     void deveRetornarUmaQuestaoRandomicaPorTema() {
         String themeName = "Cinema";
-        final var questionDTO = QuestionFactory.createValidQuestionDTO();
+        final var questionDTO = QuestionFactory.createValidQuestionWithoutResponseDTO();
         ThemeDTO theme = new ThemeDTO();
         theme.setTheme(themeName);
         final var questionEntity = QuestionFactory.createValidQuestion();
         questionDTO.setTheme(theme);
 
-        Mockito.when(repository.findByThemeName(themeName)).thenReturn(List.of(questionEntity));
-        Mockito.when(mapper.toDTO(questionEntity)).thenReturn(questionDTO);
+        Mockito.when(repository.findByThemeNameWithoutResponse(themeName)).thenReturn(List.of(questionEntity));
+        Mockito.when(mapper.toDTOWithoutResponse(questionEntity)).thenReturn(questionDTO);
 
         final var retorno = sut.getRandomQuestionByTheme(theme.getTheme());
 
         Assertions.assertEquals(themeName, retorno.getTheme().getTheme());
-        Mockito.verify(repository, Mockito.times(1)).findByThemeName(themeName);
-        Mockito.verify(mapper, Mockito.times(1)).toDTO(questionEntity);
+        Mockito.verify(repository, Mockito.times(1)).findByThemeNameWithoutResponse(themeName);
+        Mockito.verify(mapper, Mockito.times(1)).toDTOWithoutResponse(questionEntity);
     }
 
     @Test
     @DisplayName("Deve lançar QuestionException quando houver erro ao tentar buscar uma questão randomica por tema")
     void deveLancarQuestionExceptionAoBuscarUmaQuestoesRandomicaPorTema() {
         String themeName = "Tema questão";
-        Mockito.when(repository.findByThemeName(themeName)).thenReturn(Collections.emptyList());
+        Mockito.when(repository.findByThemeNameWithoutResponse(themeName)).thenReturn(Collections.emptyList());
 
         final var excecao = Assertions.assertThrows(QuestionNotFoundException.class, () ->
                 sut.getRandomQuestionByTheme(themeName));
 
-        Mockito.verify(repository, Mockito.times(1)).findByThemeName(themeName);
+        Mockito.verify(repository, Mockito.times(1)).findByThemeNameWithoutResponse(themeName);
         Assertions.assertNotNull(excecao);
     }
 
