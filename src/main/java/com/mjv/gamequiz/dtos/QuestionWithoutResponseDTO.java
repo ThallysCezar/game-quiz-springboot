@@ -1,6 +1,5 @@
 package com.mjv.gamequiz.dtos;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,10 +17,6 @@ public class QuestionWithoutResponseDTO {
     private ThemeDTO theme;
     private String answer;
 
-    @JsonIgnore
-    private String response;
-
-    private Long correctAlternativeID;
     private List<QuestionChoicesDTO> alternativeDTOList;
 
 }

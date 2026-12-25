@@ -71,7 +71,6 @@ public class QuestionFactory {
         theme.setTheme("Cinema");
         questionWithoutResponseDTO.setTheme(theme);
         questionWithoutResponseDTO.setAnswer("Sample Question");
-        questionWithoutResponseDTO.setResponse("Sample Response");
 
         List<QuestionChoicesDTO> alternativeDTOs = new ArrayList<>();
         QuestionChoicesDTO alternativeDTO1 = new QuestionChoicesDTO();
